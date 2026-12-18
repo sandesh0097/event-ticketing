@@ -11,8 +11,5 @@ export class AppController {
   }
 
   @Get()
-  newapi(){
-    
-  }
-}  
-
+  newapi() {}
+}
