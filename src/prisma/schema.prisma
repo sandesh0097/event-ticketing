@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  CUSTOMER
+}
+
+enum EventState {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum TicketState {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+model User {
+  id Int @default(autoincrement()) @id
+  username String
+  email String
+  password String
+  role Role @default(CUSTOMER)
+  customer Customer? // one to one relation
+  organizer Organizer?  // one to one relation
+  ticket Ticket[] // one to many relation
+}
+
+model Customer {
+  // customer Id is referenced from user id
+  id Int    @id
+  user   User   @relation(fields: [id], references: [id])
+
+  phone String
+}
+
+model Organizer {
+  // organizer Id is referenced from user id
+  id Int @id
+  user User @relation(fields: [id], references: [id])
+  phone String
+  events Event[]
+}
+
+model Event {
+  id Int @default(autoincrement()) @id
+  title String
+  startTime DateTime
+  endTime DateTime
+  venue String
+  state EventState @default(DRAFT)
+
+  organizerId Int 
+  organizer Organizer @relation(fields: [organizerId], references: [id])
+
+  ticket Ticket[]
+
+}
+
+model Ticket {
+  id Int @default(autoincrement()) @id
+  price Int
+  quantity Int
+  state TicketState @default(PENDING)
+
+  // one to many relation
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+
+  // one to many relation
+  eventId Int 
+  event Event @relation(fields: [eventId], references: [id])
+}
+
+
