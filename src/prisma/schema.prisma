@@ -35,7 +35,7 @@ enum TicketState {
 model User {
   id Int @default(autoincrement()) @id
   username String
-  email String
+  email String @unique
   password String
   role Role @default(CUSTOMER)
   customer Customer? // one to one relation
@@ -66,6 +66,7 @@ model Event {
   endTime DateTime
   venue String
   state EventState @default(DRAFT)
+  totalTickets Int
 
   organizerId Int 
   organizer Organizer @relation(fields: [organizerId], references: [id])
