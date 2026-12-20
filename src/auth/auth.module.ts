@@ -1,11 +1,20 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { PrismaModule } from '../prisma/prisma.module.js';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule } from '@nestjs/config';
+import { UserModule } from '../user/user.module.js';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [
+    ConfigModule.forRoot(),
+    JwtModule.register({
+      global: true,
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '1h' },
+    }),
+    UserModule,
+  ],
   controllers: [AuthController],
   providers: [AuthService],
 })
