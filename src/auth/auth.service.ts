@@ -13,19 +13,6 @@ export class AuthService {
     private userService: UserService,
   ) {}
 
-  async createUser(createUserDto: CreateUserDto) {
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(
-      createUserDto.password,
-      saltRounds,
-    );
-    const user = await this.userService.createUser({
-      ...createUserDto,
-      password: hashedPassword,
-    });
-    return user;
-  }
-
   async loginUser(loginUserDto: LoginUserDto) {
     const user = await this.userService.getUserByEmail(loginUserDto.email);
 
@@ -42,8 +29,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const token = await this.jwtService.signAsync({ id: user.id, role: user.role });
+    const token = await this.jwtService.signAsync({
+      id: user.id,
+      role: user.role,
+    });
 
-    return token;
+    return { user, token };
   }
 }
