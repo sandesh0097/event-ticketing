@@ -1,20 +1,20 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { CreateUserDto } from '../user/dto/create-user.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
 import bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { UserService } from '../user/user.service.js';
 
 @Injectable()
 export class AuthService {
   constructor(
+    private prisma: PrismaService,
     private jwtService: JwtService,
-    private userService: UserService,
   ) {}
 
   async loginUser(loginUserDto: LoginUserDto) {
-    const user = await this.userService.getUserByEmail(loginUserDto.email);
+    const user = await this.prisma.user.findFirst({
+      where: { email: loginUserDto.email },
+    });
 
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
