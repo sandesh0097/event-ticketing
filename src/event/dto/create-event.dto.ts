@@ -8,6 +8,7 @@ export const createEventSchema = z.object({
   venue: z.string(),
   state: z.enum(EventState),
   totalTickets: z.number(),
+  price: z.number()
 });
 
 export type CreateEventDto = z.infer<typeof createEventSchema>;

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EventState } from '../generated/prisma/enums.js';
 
 @Injectable()
 export class EventService {
@@ -10,5 +11,34 @@ export class EventService {
     return await this.prisma.event.create({
       data: { ...createEventDto, organizerId },
     });
+  }
+
+  async getEventByState(
+    state: 'draft' | 'published' | 'completed' | 'cancelled',
+  ) {
+    return await this.prisma.event.findMany({
+      where: {
+        state: state.toUpperCase() as EventState,
+      },
+    });
+  }
+
+  async getUpcomigEvents() {
+    return await this.prisma.event.findMany({
+      where: {
+        state: 'PUBLISHED',
+        startTime: { gt: new Date() },
+      },
+    });
+  }
+
+  async searchEvents(q: string) {
+    const results = await this.prisma.event.findMany({
+      where: {
+        title: { contains: q, mode: 'insensitive' },
+      },
+    });
+
+    return results
   }
 }
