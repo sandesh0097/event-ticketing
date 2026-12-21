@@ -7,6 +7,7 @@ import { EventModule } from './event/event.module.js';
 import { OrganizerModule } from './organizer/organizer.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { CustomerModule } from './customer/customer.module.js';
+import { OrderModule } from './order/order.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CustomerModule } from './customer/customer.module.js';
     OrganizerModule,
     AdminModule,
     CustomerModule,
+    OrderModule,
   ],
   controllers: [AppController],
   providers: [AppService],

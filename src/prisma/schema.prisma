@@ -80,6 +80,7 @@ model Ticket {
   id Int @default(autoincrement()) @id
   quantity Int
   state TicketState @default(PENDING)
+  code String?
 
   // one to many relation
   userId Int
@@ -89,5 +90,3 @@ model Ticket {
   eventId Int 
   event Event @relation(fields: [eventId], references: [id])
 }
-
-

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EventState } from '../generated/prisma/enums.js';
@@ -39,6 +39,20 @@ export class EventService {
       },
     });
 
-    return results
+    return results;
+  }
+
+  async getTotalTickets(eventId: number) {
+    const event = await this.prisma.event.findUnique({
+      where: {
+        id: eventId,
+      },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return event.totalTickets;
   }
 }
